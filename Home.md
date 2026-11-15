@@ -1,1 +1,41 @@
-Welcome to the Remy wiki!
+# Remy
+
+Named after Remy, the rat chef of *Ratatouille*, who knows exactly what goes into every dish.
+
+**Remy is a self-hosted nutrition tracker for endurance athletes.** It:
+
+- looks foods up in an open composition table (Ciqual 2020, ANSES);
+- computes the nutrients of a meal from `[{food, grams}]`;
+- keeps a per-user meal log and profile;
+- computes the daily **energy balance against training**: intake versus basal metabolism × daily activity, plus the calories of the day's workouts;
+- flags log inconsistencies (the same dish logged twice, a missing lunch) and nutrition anomalies (low protein, few carbs on a run day).
+
+You can use it as a **Python library** (the pure computation core, with no web or database dependency) or as an **HTTP service** (FastAPI, SQLite by default, Postgres through `DATABASE_URL`).
+
+## Division of labour: no LLM inside
+
+Remy is deterministic. It never guesses.
+
+| Client (e.g. the Bob bot and its LLM) | Remy |
+|---|---|
+| Understands free text ("I ate a box of chili") | — |
+| Turns it into structured items: `[{food, grams}]` | Returns candidate foods for each `food` query |
+| Picks the right food, estimates portions | Computes nutrients from the composition table |
+| Decides what to do with a possible duplicate | Stores the meal and returns a `possible_duplicate` hint |
+| Phrases advice for the athlete | Computes needs and balance, and flags log issues and anomalies |
+| Pushes workouts (from Strava, Dreeve…) | Adds the workout calories to the day's needs |
+
+## Status
+
+`[Since v0.1.0]` Project scaffold: the service only exposes `GET /health`. The roadmap is on the [project board](https://github.com/users/Constantin-Hentgen/projects/15):
+
+1. Scaffold (done).
+2. Core library ported from Bob: Ciqual search, nutrient computation, energy needs, log issues, anomalies.
+3. HTTP API v1: users and API keys, persistence, migrations, OpenAPI, Docker image on GHCR.
+4. Import of Bob's existing meal log and profile, then the "Bob integration" page.
+5. Open Food Facts, then recipes as foods.
+
+## Pages
+
+- [[Configuration]]: environment variables and Docker Compose.
+- [[Data sources and licences|Data-sources-and-licences]]: where the numbers come from, and how to credit them.
