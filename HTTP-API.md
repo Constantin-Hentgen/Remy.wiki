@@ -12,7 +12,7 @@ Authorization: Bearer remy_…
 
 | Key | Can | Cannot |
 |---|---|---|
-| **User API key** (`remy_…`) | Everything under `/v1/me`, plus `GET /v1/foods` and `POST /v1/nutrients`. Sees only their own data. | Manage accounts. |
+| **User API key** (`remy_…`) | Everything under `/v1/me`, plus `GET /v1/foods`, `GET /v1/foods/barcode/…` and `POST /v1/nutrients`. Sees only their own data. | Manage accounts. |
 | **Admin key** (`REMY_ADMIN_KEY`) | Everything under `/v1/admin`: create users and keys. | Read or write anyone's meals, workouts or profile. |
 
 Errors: `401` for a missing, unknown or revoked key; `403` when a key that is not the admin key hits an admin route (the admin key on a user route is `401`: it is not a user key); `404` for something that is not yours; `422` for invalid input. Error bodies are `{"detail": …}`. See [[Administration]] to create users and keys.
@@ -31,8 +31,23 @@ Errors: `401` for a missing, unknown or revoked key; `403` when a key that is no
 
 | Call | Purpose |
 |---|---|
-| `GET /v1/foods?q=riz blanc cuit&limit=5` | Candidate foods, best first, with values per 100 g. The client picks one and sends its `code` back. |
-| `POST /v1/nutrients` | Computes `[{food_code \| food_query, grams}]` without storing anything. Returns items, totals and warnings (`unknown_food_code`, `no_match`, `invalid_grams`). |
+| `GET /v1/foods?q=riz blanc cuit&limit=5` | Candidate foods, best first, with values per 100 g. The client picks one and sends its `code` back. `[Since v0.5.0]` `source=ciqual` (default), `off`, `recipe` or `all`. |
+| `GET /v1/foods/barcode/{barcode}` | `[Since v0.5.0]` A packaged product from Open Food Facts, code `off:<barcode>`. `404` unknown, `503` unreachable. |
+| `POST /v1/nutrients` | Computes `[{food_code \| food_query, grams \| portions}]` without storing anything. Returns items, totals and warnings (`unknown_food_code`, `no_match`, `invalid_grams`; `[Since v0.5.0]` `no_portion`, `source_unavailable`). |
+
+`[Since v0.5.0]` Food codes: Ciqual codes are digits, Open Food Facts products are `off:<barcode>`, recipes are `recipe:<id>`. Items may give `portions` instead of `grams` for a recipe. See [[Foods]].
+
+### Recipes
+
+`[Since v0.5.0]` A user's dishes, stored as foods and logged by portion. See [[Foods]] for the body and rules.
+
+| Call | Purpose |
+|---|---|
+| `POST /v1/me/recipes` | Creates a recipe (`201`); the same `external_id` again updates it (`200`). |
+| `GET /v1/me/recipes?external_id=…` | Your recipes. |
+| `GET /v1/me/recipes/{id}` | One recipe, with totals, per portion and per 100 g. |
+| `PUT /v1/me/recipes/{id}` | Replaces a recipe. Past meals keep their values. |
+| `DELETE /v1/me/recipes/{id}` | Removes a recipe and returns it. |
 
 ### Profile
 

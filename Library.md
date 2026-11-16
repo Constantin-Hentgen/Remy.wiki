@@ -58,6 +58,8 @@ Remy returns candidates and the client picks one. Send short, generic descriptio
 - Each item must weigh more than 0 g and at most **2,000 g**, so a mistaken weight can't inflate the day.
 - A problem with one item becomes a warning and the rest of the meal is still computed: `unknown_food_code`, `no_match` or `invalid_grams`.
 - An unknown value in Ciqual stays unknown (`null`) for the item and counts as zero in totals.
+- `[Since v0.5.0]` An item can give `portions` instead of `grams`, for a food that has a portion size (`portion_g`, set for recipes): grams = portions × `portion_g`. Otherwise the item gets the `no_portion` warning. When both are given, `grams` wins.
+- `[Since v0.5.0]` `compute(items, lang, table=None, resolver=None)`: codes the table does not know (`off:…`, `recipe:…`) are passed to `resolver(code)`, which returns a `Food` or `None`, or raises `FoodUnavailable` (the item then gets `source_unavailable`). The HTTP service uses it for Open Food Facts and recipes; the library alone knows only Ciqual. `remy.off` parses an Open Food Facts product into a `Food` without any network call. See [[Foods]].
 
 ## Meal slots
 

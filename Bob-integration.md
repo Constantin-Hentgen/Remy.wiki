@@ -24,6 +24,15 @@ All calls below are `/v1` routes with `Authorization: Bearer <the bot's API key>
 - **Retries.** Pass an `external_id` (for instance the Telegram message id) and a retried call returns the stored meal instead of adding a second one.
 - **Retention.** Bob purged meals after 30 days; Remy keeps them.
 
+### Packaged products and recipes
+
+`[Since v0.5.0]` Two new options, both optional for Bob:
+
+- **Barcodes.** When the athlete sends a barcode (or a photo Bob reads one from), `GET /v1/foods/barcode/{barcode}` (`remy.barcode(…)`) returns the product; log it with `{"food_code": "off:<barcode>", "grams": …}`. Show the product's `attribution` with it. `find_food` can also search products already looked up with `source=all`.
+- **Recipes.** A dish cooked for several meals can be saved once with `POST /v1/me/recipes` (ingredients and portions), then logged as `{"food_code": "recipe:<id>", "portions": 1}`. The `external_id` lets the recipe's owner (for example the groceries manager) push it again without duplicating it. Groceries themselves stay out of Remy.
+
+See [[Foods]].
+
 ### Skipped meals ("Sauté" button)
 
 Bob logged an entry `rien (déjeuner sauté)` with zero values. With Remy, log `{"text": "skipped lunch", "at": <end of the window>, "skipped": true}`, then mark the check answered (below). The imported history converts the old `rien (…` entries the same way.
