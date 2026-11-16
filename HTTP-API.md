@@ -15,7 +15,7 @@ Authorization: Bearer remy_…
 | **User API key** (`remy_…`) | Everything under `/v1/me`, plus `GET /v1/foods` and `POST /v1/nutrients`. Sees only their own data. | Manage accounts. |
 | **Admin key** (`REMY_ADMIN_KEY`) | Everything under `/v1/admin`: create users and keys. | Read or write anyone's meals, workouts or profile. |
 
-Errors: `401` for a missing, unknown or revoked key; `403` when a user key hits an admin route (or the admin key hits a user route); `404` for something that is not yours; `422` for invalid input. Error bodies are `{"detail": …}`. See [[Administration]] to create users and keys.
+Errors: `401` for a missing, unknown or revoked key; `403` when a key that is not the admin key hits an admin route (the admin key on a user route is `401`: it is not a user key); `404` for something that is not yours; `422` for invalid input. Error bodies are `{"detail": …}`. See [[Administration]] to create users and keys.
 
 ## Conventions
 
@@ -60,7 +60,7 @@ Body of `POST /v1/me/meals`:
 {
   "text": "oatmeal with banana",
   "at": "2026-11-14T08:15:00",
-  "items": [{"food_query": "flocons d'avoine", "grams": 60}, {"food_code": "13011", "grams": 120}],
+  "items": [{"food_query": "flocons d'avoine", "grams": 60}, {"food_code": "13005", "grams": 120}],
   "nutrients": null,
   "slot": null,
   "repeat": false,
@@ -133,7 +133,7 @@ curl -s -H "Authorization: Bearer $KEY" http://localhost:18100/v1/me/days/today
 from remy.client import RemyClient, RemyError
 
 remy = RemyClient("http://remy:8000", api_key="remy_…")
-remy.put_profile(weight_kg=70, height_cm=178, birth_year=1990, sex="male")
+remy.patch_profile(weight_kg=70, height_cm=178, birth_year=1990, sex="male")
 logged = remy.log_meal(text="riz et poulet", items=[{"food_query": "riz blanc cuit", "grams": 200}])
 if logged.possible_duplicate:
     ...  # ask the user, or remy.delete_meal(logged.meal.id)

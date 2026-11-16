@@ -13,7 +13,6 @@ services:
     restart: unless-stopped
     environment:
       REMY_ADMIN_KEY: ${REMY_ADMIN_KEY}
-      # DATABASE_URL: postgresql+psycopg://remy:password@db:5432/remy
     volumes:
       - remy-data:/data
     ports:
@@ -70,7 +69,7 @@ User names are 1–64 characters: letters, digits, `_`, `.` or `-`, starting wit
 The schema is managed by Alembic, and the migrations ship inside the package.
 
 - **SQLite** (default) needs nothing: the file lives in `/data/remy.db` in the container. Foreign keys are enforced.
-- **Postgres** works through `DATABASE_URL=postgresql+psycopg://…` with the `postgres` extra (`pip install "remy[server,postgres]"`; the Docker image includes the server dependencies). Postgres support is declared but has had less testing than SQLite so far: please report problems.
+- **Postgres** works through `DATABASE_URL=postgresql+psycopg://…` with the `postgres` extra (`pip install "remy[server,postgres]"`). The published Docker image currently ships **without** the Postgres driver, so use SQLite there until the image includes it (tracked on the [project board](https://github.com/users/Constantin-Hentgen/projects/15)). Postgres support has also had less testing than SQLite so far.
 - **Migrations run at startup** by default. To run them yourself, for example before rolling out a new version on several replicas, set `REMY_AUTO_MIGRATE=false` and run `remy db upgrade`.
 
 ## Backups
