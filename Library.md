@@ -48,7 +48,7 @@ s.balance_kcal                                     # intake minus needs
 
 ## Food search
 
-Search ignores case, accents and simple plurals, treats « œ » as « oe », and drops stopwords. Foods whose name starts with the main word come first, because Ciqual names put the food first and its preparation after ("Riz blanc, cuit, non salé"). `lang` is `fr` or `en`; English falls back to the French names until the English names are added.
+Search ignores case, accents and simple plurals, treats « œ » as « oe », and drops stopwords. Foods whose name starts with the main word come first, because Ciqual names put the food first and its preparation after ("Riz blanc, cuit, non salé"). `lang` is `fr` or `en`. `[Since v0.6.0]` Every Ciqual food has an English name, searched and returned with `lang=en` (before, English fell back to French). English word order is not handled specially, so "boiled egg" may rank worse than "egg boiled". `[Since v0.6.0]` Search also ranks a plain food above a compound that merely starts with the same word ("pomme" finds an apple before "Pomme de terre"), prefers Ciqual's "aliment moyen" entries on ties, and rewrites "jambon blanc" and "fromage râpé" to Ciqual's wording.
 
 Remy returns candidates and the client picks one. Send short, generic descriptions ("blanc de poulet cuit"), then pass the chosen `code` back.
 

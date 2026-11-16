@@ -21,7 +21,7 @@ Errors: `401` for a missing, unknown or revoked key; `403` when a key that is no
 
 - **Dates** are the user's **local** dates. Wherever a date is expected (path or query), `today` and `yesterday` work too, evaluated in the user's time zone.
 - **Time zones** are IANA names (`Europe/Paris`, `America/New_York`), set per user. A meal's `at` without an offset is local time; with an offset it is converted. Meals are stored with their local date, time and slot.
-- **Languages**: `fr` or `en`, per user, overridable with `?lang=` on foods and day/week views. Finding messages come in the chosen language. Ciqual has no English names yet, so English falls back to French.
+- **Languages**: `fr` or `en`, per user, overridable with `?lang=` on foods and day/week views. Finding messages come in the chosen language. `[Changed in v0.6.0]` Every Ciqual food has an English name; before v0.6.0, English fell back to French. Open Food Facts products and recipes keep the single name they were given.
 - **Idempotency**: `external_id` on meals and workouts lets a client retry or re-push safely.
 - **Nothing is guessed**: unknown foods and absurd weights come back as `warnings`, not as invented numbers.
 
