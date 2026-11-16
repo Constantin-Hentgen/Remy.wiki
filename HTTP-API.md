@@ -112,6 +112,10 @@ Remy only stores *what a client already asked*, so it does not nag twice; when t
 | `GET /v1/me/slot-checks/{date}/{slot}` | Status for `breakfast`, `lunch`, `snack`, `dinner` or `day` (the whole-day recap); `null` if nothing recorded. |
 | `PUT /v1/me/slot-checks/{date}/{slot}` | `{"status": "asked" \| "answered" \| "skipped" \| "checked"}`. |
 
+### Import
+
+`[Since v0.4.0]` `POST /v1/me/import/bob` takes the content of Bob's state file as the body (`?dry_run=true` previews) and imports its meals, profile and meal checks. It is idempotent. Returns counts and a list of unreadable entries. See [[Bob integration|Bob-integration]].
+
 ## Example with curl
 
 ```sh
