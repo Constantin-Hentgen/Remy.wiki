@@ -6,6 +6,7 @@
 |---|---|---|
 | `DATABASE_URL` | In Docker: `sqlite:////data/remy.db`; outside Docker: `sqlite:///./data/remy.db` | SQLAlchemy URL. Postgres works too: `postgresql+psycopg://user:password@host:5432/remy`. |
 | `REMY_ADMIN_KEY` | *(unset)* | Bearer key with admin rights: creating users and their API keys. Unset means no admin access over HTTP. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
+| `REMY_AUTO_MIGRATE` | `true` | `[Since v0.3.0]` Apply database migrations at startup. Set to `false` to run `remy db upgrade` yourself. |
 | `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING` or `ERROR`. |
 | `REMY_PORT` | `18100` | Host port published by `docker-compose.yml`. The container listens on 8000. |
 
@@ -16,6 +17,8 @@ cp .env.example .env    # optional
 docker compose up -d
 curl http://localhost:18100/health    # {"status": "ok", "version": "…"}
 ```
+
+`[Since v0.3.0]` Instead of building from source, you can use the published image `ghcr.io/constantin-hentgen/remy:<version>`; see [[Administration]].
 
 The SQLite database lives in the named volume `remy-data`, mounted at `/data`. The container runs as a non-root user and has a healthcheck on `/health`.
 
