@@ -9,7 +9,7 @@ Each release publishes `ghcr.io/constantin-hentgen/remy` with the tags `X.Y.Z` a
 ```yaml
 services:
   remy:
-    image: ghcr.io/constantin-hentgen/remy:0.3.0
+    image: ghcr.io/constantin-hentgen/remy:0.4.0
     restart: unless-stopped
     environment:
       REMY_ADMIN_KEY: ${REMY_ADMIN_KEY}
@@ -69,8 +69,12 @@ User names are 1–64 characters: letters, digits, `_`, `.` or `-`, starting wit
 The schema is managed by Alembic, and the migrations ship inside the package.
 
 - **SQLite** (default) needs nothing: the file lives in `/data/remy.db` in the container. Foreign keys are enforced.
-- **Postgres** works through `DATABASE_URL=postgresql+psycopg://…` with the `postgres` extra (`pip install "remy[server,postgres]"`). The published Docker image currently ships **without** the Postgres driver, so use SQLite there until the image includes it (tracked on the [project board](https://github.com/users/Constantin-Hentgen/projects/15)). Postgres support has also had less testing than SQLite so far.
+- **Postgres** works through `DATABASE_URL=postgresql+psycopg://…` with the `postgres` extra (`pip install "remy[server,postgres]"`). The Docker image includes the driver `[Since v0.4.0]`; earlier images do not. Postgres support has also had less testing than SQLite so far.
 - **Migrations run at startup** by default. To run them yourself, for example before rolling out a new version on several replicas, set `REMY_AUTO_MIGRATE=false` and run `remy db upgrade`.
+
+## Importing from Bob
+
+`[Since v0.4.0]` `remy import bob <state file> --user <name> [--dry-run]` and `POST /v1/me/import/bob`: see [[Bob integration|Bob-integration]].
 
 ## Backups
 
