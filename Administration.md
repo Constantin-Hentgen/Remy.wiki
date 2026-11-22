@@ -1,88 +1,41 @@
 # Administration
 
-`[Since v0.3.0]` Running Remy: users and API keys, the `remy` command, database migrations, the Docker image and backups.
+`[Changed in v0.7.0]` Running Remy: the Docker image, the `remy` command and upgrading. Remy keeps no data, so there is nothing to back up and no migration to run.
 
 ## Docker image
 
-Each release publishes `ghcr.io/constantin-hentgen/remy` with the tags `X.Y.Z` and `latest`. The first time, the package is private: open the repository's **Packages** settings on GitHub and set its visibility to public so that Portainer and `docker pull` need no credentials. Pin a version tag in production rather than `latest`.
+Each release publishes `ghcr.io/constantin-hentgen/remy` with the tags `X.Y.Z` and `latest`. The package must be public so that Portainer and `docker pull` need no credentials (repository **Packages** settings on GitHub). Pin a version tag in production rather than `latest`.
 
 ```yaml
 services:
   remy:
-    image: ghcr.io/constantin-hentgen/remy:0.4.0
+    image: ghcr.io/constantin-hentgen/remy:0.7.0
     restart: unless-stopped
     environment:
-      REMY_ADMIN_KEY: ${REMY_ADMIN_KEY}
-    volumes:
-      - remy-data:/data
+      REMY_API_KEY: ${REMY_API_KEY}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
     ports:
       - "18100:8000"
-volumes:
-  remy-data:
 ```
 
 The variables are listed in [[Configuration]]. The container runs as a non-root user and has a healthcheck on `/health`.
 
-## Users and API keys
+## The `remy` command
 
-Each person is a **user** with their own profile, time zone, language and data. Each user has one or more **API keys**: create one per client (for example one for the Bob bot) so that each can be revoked on its own.
-
-A key looks like `remy_…`. It is **shown once**, at creation: Remy stores only a SHA-256 hash. If it is lost, create another and revoke the old one.
-
-### With the CLI
-
-The CLI works directly on the database, needs no admin key and no running service, and is the simplest way to start:
-
-```sh
-docker compose exec remy remy user create alice --timezone Europe/Paris --lang fr --label bob
-docker compose exec remy remy user list
-docker compose exec remy remy key create alice --label strava-sync
-docker compose exec remy remy key list alice
-docker compose exec remy remy key revoke 3
-```
-
-A revoked key stops working at once and is kept in the list for the record.
-
-### With the admin API
-
-Set `REMY_ADMIN_KEY` and call the admin routes with it:
-
-| Call | Purpose |
+| Command | What it does |
 |---|---|
-| `POST /v1/admin/users` | `{name, timezone, lang}`; returns the user and their first key. `409` if the name is taken. |
-| `GET /v1/admin/users` | List users. |
-| `GET /v1/admin/users/{id}/keys` | List a user's keys (prefix, label, revoked or not). |
-| `POST /v1/admin/users/{id}/keys` | `{label}`; returns a new key, shown once. |
-| `POST /v1/admin/keys/{id}/revoke` | Revoke a key. |
+| `remy serve [--host H] [--port P]` | Runs the HTTP service (the Docker image's default command). |
+| `remy suggest "<pantry>" [options]` | Prints recipe suggestions in the terminal; needs `ANTHROPIC_API_KEY`. See [[HTTP API|HTTP-API]]. |
 
-```sh
-curl -s -X POST -H "Authorization: Bearer $REMY_ADMIN_KEY" -H "Content-Type: application/json" \
-  http://localhost:18100/v1/admin/users -d '{"name": "alice", "timezone": "Europe/Paris", "lang": "fr"}'
-```
+## Cost and privacy
 
-The admin key manages accounts only. It **cannot** read anybody's meals, workouts or profile.
+Each suggestion is one request to the Anthropic API, billed to the key in `ANTHROPIC_API_KEY`. Because `REMY_API_KEY` is the only protection, keep it secret and give each client the same key only if you trust it. Only the pantry, meal, servings, target and notes of a request are sent to Anthropic; see [[Data sources and licences|Data-sources-and-licences]].
 
-User names are 1–64 characters: letters, digits, `_`, `.` or `-`, starting with a letter or digit.
+## Upgrading from v0.6.0
 
-## Database and migrations
+v0.7.0 is a breaking change.
 
-The schema is managed by Alembic, and the migrations ship inside the package.
-
-- **SQLite** (default) needs nothing: the file lives in `/data/remy.db` in the container. Foreign keys are enforced.
-- **Postgres** works through `DATABASE_URL=postgresql+psycopg://…` with the `postgres` extra (`pip install "remy[server,postgres]"`). The Docker image includes the driver `[Since v0.4.0]`; earlier images do not. Postgres support has also had less testing than SQLite so far.
-- **Migrations run at startup** by default. To run them yourself, for example before rolling out a new version on several replicas, set `REMY_AUTO_MIGRATE=false` and run `remy db upgrade`.
-
-## Importing from Bob
-
-`[Since v0.4.0]` `remy import bob <state file> --user <name> [--dry-run]` and `POST /v1/me/import/bob`: see [[Bob integration|Bob-integration]].
-
-## Backups
-
-- **SQLite**: copy the database with SQLite's online backup, which is safe while Remy runs: `docker compose exec remy python -c "import sqlite3; s=sqlite3.connect('/data/remy.db'); d=sqlite3.connect('/data/backup.db'); s.backup(d)"`, then copy `backup.db` out. Or stop the container and copy the volume.
-- **Postgres**: `pg_dump`.
-
-The database holds health data (weight, meals): store backups accordingly. Remy never logs request bodies or query strings.
-
-## Upgrading
-
-Pull the new image tag, restart, and the migrations run at startup. Back up first before a minor version (while Remy is below 1.0, a minor version may include breaking changes, listed in the release notes).
+1. Set `REMY_API_KEY` and, for suggestions, `ANTHROPIC_API_KEY` in the stack.
+2. Remove `DATABASE_URL`, `REMY_ADMIN_KEY`, `REMY_AUTO_MIGRATE` and `REMY_OFF_*`; they are ignored.
+3. The old `remy-data` volume is no longer used. Remy does not touch it. Keep it until you are sure you do not need the old meal log, then remove it yourself.
+4. Clients that call `/v1/me/*`, `/v1/admin/*` or the barcode route get `404`. See [[Bob integration|Bob-integration]].
